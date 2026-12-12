@@ -1,0 +1,34 @@
+
+# <类型>(<范围>): <摘要>
+#
+# - <改了什么>
+# - <为什么改（可选）>
+#
+# 验证：<构建、检查或手动验证的结果>
+#
+# ───────────── 填写说明（以 # 开头的行提交时会被删除） ─────────────
+# 格式：Conventional Commits，类型用英文，摘要和正文用中文。
+#
+# 类型：
+#   feat      新功能
+#   fix       修复缺陷
+#   build     构建脚本、依赖升级（deps）
+#   refactor  重构，不改变行为
+#   perf      性能优化
+#   test      检查程序 checks
+#   docs      文档
+#   style     代码格式，不影响逻辑
+#   chore     其他杂项（配置、模板等）
+#   revert    回滚之前的提交
+#
+# 范围（可选）：backup | logs | scheduler | settings | ui | checks | deps
+#
+# 摘要：祈使语气，不超过 50 个字，结尾不加句号。
+# 正文：列出具体改动；需要时说明原因。每行不超过 72 个字。
+# 验证：写明做过的构建、检查或手动测试；没有验证就写“未验证”。
+# 不兼容改动：在类型后加 !，例如 feat(settings)!: ...，
+#             并在正文最后一行写 BREAKING CHANGE: <说明>。
+#
+# 启用本模板（每个克隆执行一次，在仓库根目录运行）：
+#   git config commit.template .gitmessage
+#   git config commit.cleanup strip
