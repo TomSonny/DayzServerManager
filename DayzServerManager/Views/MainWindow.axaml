@@ -1,0 +1,68 @@
+<suki:SukiWindow xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:suki="https://github.com/kikipoulet/SukiUI" xmlns:vm="using:DayzServerManager.ViewModels"
+ xmlns:models="using:DayzServerManager.Models" xmlns:views="using:DayzServerManager.Views"
+ xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+ x:Class="DayzServerManager.Views.MainWindow" x:DataType="vm:MainWindowViewModel"
+ Title="DayzServerManager" Width="1280" Height="920" MinWidth="1100" MinHeight="820"
+ Icon="/Assets/app.ico" IsMenuVisible="False" BackgroundStyle="Gradient">
+  <suki:SukiWindow.Hosts><suki:SukiDialogHost Manager="{Binding DialogManager}" /></suki:SukiWindow.Hosts>
+  <suki:SukiWindow.RightWindowTitleBarControls>
+    <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,12,0">
+      <Button Classes="Basic" Command="{Binding ToggleThemeCommand}" ToolTip.Tip="切换明暗主题"><icons:MaterialIcon Kind="ThemeLightDark" Width="18" Height="18" /></Button>
+      <Button Classes="Basic" Command="{Binding ExitCommand}" Content="退出软件" ToolTip.Tip="停止后台任务并退出" />
+    </StackPanel>
+  </suki:SukiWindow.RightWindowTitleBarControls>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="12,4,12,8">
+    <Grid ColumnDefinitions="Auto,280,Auto,Auto,*,Auto" Margin="12,6,12,8" IsEnabled="{Binding !IsStopping}">
+      <TextBlock Text="当前服务端" VerticalAlignment="Center" Margin="0,0,14,0" />
+      <ComboBox Grid.Column="1" ItemsSource="{Binding Servers}" SelectedItem="{Binding SelectedServer}" HorizontalAlignment="Stretch"
+                PlaceholderText="添加第一个服务端">
+        <ComboBox.ItemTemplate><DataTemplate x:DataType="models:ServerProfile"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+      </ComboBox>
+      <Button Grid.Column="2" Content="添加" Command="{Binding AddServerCommand}" Margin="10,0,0,0" />
+      <Button Grid.Column="3" Content="移除配置" Command="{Binding RemoveServerCommand}" IsEnabled="{Binding HasServer}" Margin="8,0,0,0" />
+      <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="12">
+        <TextBlock Text="有未保存的更改" Foreground="#E4B86A" IsVisible="{Binding HasUnsavedChanges}" VerticalAlignment="Center" />
+        <Button Content="保存设置" Command="{Binding SaveCommand}" />
+      </StackPanel>
+    </Grid>
+    <Expander Grid.Row="1" Header="服务端目录与配置" Margin="12,0,12,6" HorizontalAlignment="Stretch"
+              IsExpanded="{Binding IsConfigurationExpanded}" IsEnabled="{Binding HasServer}">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" Margin="12,0,12,10">
+        <TextBlock Text="服务端名称" VerticalAlignment="Center" Margin="0,0,16,0" />
+        <TextBox Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding SelectedServer.Name}" Watermark="例如：切尔纳鲁斯主服" />
+        <TextBlock Grid.Row="1" Text="服务端目录" VerticalAlignment="Center" />
+        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding SelectedServer.ServerDirectory}" Margin="0,6,8,0" Watermark="DayZServer_x64.exe 所在目录" />
+        <Button Grid.Row="1" Grid.Column="2" Content="浏览" Command="{Binding BrowseServerCommand}" Margin="0,6,0,0" />
+        <TextBlock Grid.Row="2" Text="profiles 目录" VerticalAlignment="Center" />
+        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding SelectedServer.ProfilesDirectory}" Margin="0,6,8,0" Watermark="实际 -profiles 路径，可位于服务端目录外" />
+        <Button Grid.Row="2" Grid.Column="2" Content="浏览" Command="{Binding BrowseProfilesCommand}" Margin="0,6,0,0" />
+      </Grid>
+    </Expander>
+    <suki:SukiSideMenu Grid.Row="2" IsMenuExpanded="True">
+      <suki:SukiSideMenu.HeaderContent>
+        <StackPanel Margin="20,24,20,28" Spacing="5"><TextBlock Text="DayzServerManager" FontSize="16" FontWeight="Bold" />
+          <TextBlock Text="服务端维护工具" Classes="subtitle" /></StackPanel>
+      </suki:SukiSideMenu.HeaderContent>
+      <suki:SukiSideMenu.Items>
+        <suki:SukiSideMenuItem Header="存档备份">
+          <suki:SukiSideMenuItem.Icon><icons:MaterialIcon Kind="Database" Width="20" Height="20" /></suki:SukiSideMenuItem.Icon>
+          <suki:SukiSideMenuItem.PageContent><views:BackupPage DataContext="{Binding Backup}" /></suki:SukiSideMenuItem.PageContent>
+        </suki:SukiSideMenuItem>
+        <suki:SukiSideMenuItem Header="日志管理">
+          <suki:SukiSideMenuItem.Icon><icons:MaterialIcon Kind="FileDocument" Width="20" Height="20" /></suki:SukiSideMenuItem.Icon>
+          <suki:SukiSideMenuItem.PageContent><views:LogCleanupPage DataContext="{Binding Logs}" /></suki:SukiSideMenuItem.PageContent>
+        </suki:SukiSideMenuItem>
+      </suki:SukiSideMenu.Items>
+      <suki:SukiSideMenu.FooterContent>
+        <StackPanel Margin="16,12" Spacing="10">
+          <CheckBox Content="暂停自动备份" IsChecked="{Binding IsPaused}" />
+          <Button Classes="Basic" Content="打开配置目录" Command="{Binding OpenSettingsFolderCommand}" />
+          <TextBlock Text="关闭窗口后继续在托盘运行" Classes="subtitle" TextWrapping="Wrap" />
+          <TextBlock Text="v0.1.0" Classes="subtitle" />
+        </StackPanel>
+      </suki:SukiSideMenu.FooterContent>
+    </suki:SukiSideMenu>
+    <TextBlock Grid.Row="3" Text="{Binding Status}" Margin="12,8,12,0" Classes="subtitle" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
+  </Grid>
+</suki:SukiWindow>

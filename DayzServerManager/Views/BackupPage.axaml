@@ -1,0 +1,75 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:suki="https://github.com/kikipoulet/SukiUI" xmlns:vm="using:DayzServerManager.ViewModels"
+ xmlns:models="using:DayzServerManager.Models" x:Class="DayzServerManager.Views.BackupPage" x:DataType="vm:BackupViewModel">
+  <ScrollViewer Margin="22,12,16,8" HorizontalScrollBarVisibility="Disabled">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" MinHeight="660" Height="{Binding $parent[ScrollViewer].Viewport.Height}">
+    <StackPanel Spacing="4" Margin="0,0,0,14">
+      <TextBlock Text="存档备份" Classes="title" />
+      <TextBlock Text="多来源合并为 ZIP · 不停服备份 · 超过 24 小时手动清理" Classes="subtitle" />
+    </StackPanel>
+    <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="0,0,0,12">
+      <suki:GlassCard Margin="0,0,6,0" Padding="14,10"><StackPanel Spacing="5"><TextBlock Text="上次成功打包" Classes="subtitle" /><TextBlock Text="{Binding LastBackupText}" FontSize="17" /></StackPanel></suki:GlassCard>
+      <suki:GlassCard Grid.Column="1" Margin="6,0,0,0" Padding="14,10"><StackPanel Spacing="5"><TextBlock Text="下次自动备份" Classes="subtitle" /><TextBlock Text="{Binding NextRunText}" FontSize="17" /></StackPanel></suki:GlassCard>
+    </Grid>
+    <Grid Grid.Row="2" ColumnDefinitions="*,*" Margin="0,0,0,12" IsEnabled="{Binding HasServer}">
+      <suki:GlassCard Padding="14" Margin="0,0,6,0">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <TextBlock Text="备份来源" Classes="section" />
+          <ListBox Grid.Row="1" ItemsSource="{Binding Server.BackupSources}" SelectedItem="{Binding SelectedSource}" Height="110" Margin="0,8">
+            <ListBox.ItemTemplate><DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontSize="12" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding}" /></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="6">
+            <Button Content="添加文件夹" Command="{Binding AddFoldersCommand}" /><Button Content="添加文件" Command="{Binding AddFilesCommand}" />
+            <Button Classes="Basic" Content="移除" Command="{Binding RemoveSourceCommand}" />
+          </StackPanel>
+        </Grid>
+      </suki:GlassCard>
+      <suki:GlassCard Grid.Column="1" Padding="14" Margin="6,0,0,0">
+        <StackPanel Spacing="10">
+          <TextBlock Text="备份计划" Classes="section" />
+          <Grid ColumnDefinitions="*,Auto"><TextBox Text="{Binding Server.BackupDirectory}" Watermark="ZIP 输出目录" ToolTip.Tip="{Binding Server.BackupDirectory}" />
+            <Button Grid.Column="1" Content="浏览" Command="{Binding BrowseOutputCommand}" Margin="6,0,0,0" /></Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="每隔" VerticalAlignment="Center" /><NumericUpDown Value="{Binding Server.IntervalMinutes}" Minimum="1" Maximum="525600" FormatString="0" Width="110" />
+            <TextBlock Text="分钟" VerticalAlignment="Center" /><CheckBox Content="自动备份" IsChecked="{Binding Server.AutoBackupEnabled}" Margin="8,0,0,0" />
+          </StackPanel>
+          <TextBlock Text="修改后点击顶部“保存设置”。60 分钟 = 1 小时。" Classes="subtitle" TextWrapping="Wrap" />
+          <Button Classes="Basic" Content="打开备份目录" Command="{Binding OpenOutputCommand}" />
+        </StackPanel>
+      </suki:GlassCard>
+    </Grid>
+    <Grid Grid.Row="3" ColumnDefinitions="Auto,Auto,*,Auto,Auto" Margin="0,0,0,10">
+      <Button Content="立即备份" Command="{Binding RunBackupCommand}" IsEnabled="{Binding HasServer}" />
+      <Button Grid.Column="1" Content="取消备份" Command="{Binding CancelBackupCommand}" IsVisible="{Binding IsRunning}" Margin="8,0,0,0" />
+      <CheckBox Grid.Column="3" Content="仅显示过期" IsChecked="{Binding ExpiredOnly}" Margin="10,0" />
+      <Button Grid.Column="4" Content="刷新" Command="{Binding RefreshCommand}" />
+    </Grid>
+    <Grid Grid.Row="4" RowDefinitions="Auto,*,Auto">
+      <ProgressBar Value="{Binding Progress}" IsVisible="{Binding IsRunning}" Height="4" Margin="0,0,0,8" />
+      <DataGrid Grid.Row="1" ItemsSource="{Binding Records}" MinHeight="120" SelectionMode="Extended">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Header="" Width="55">
+            <DataGridTemplateColumn.CellTemplate><DataTemplate x:DataType="models:BackupRecord"><CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="选择此备份" HorizontalAlignment="Center" /></DataTemplate></DataGridTemplateColumn.CellTemplate>
+          </DataGridTemplateColumn>
+          <DataGridTextColumn Header="备份包" Binding="{Binding FileName}" FontSize="13" Width="*" IsReadOnly="True" />
+          <DataGridTextColumn Header="备份时间" Binding="{Binding StartedText}" FontSize="13" Width="180" IsReadOnly="True" />
+          <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" FontSize="13" Width="95" IsReadOnly="True" />
+          <DataGridTextColumn Header="保留状态" Binding="{Binding AgeText}" FontSize="13" Width="110" IsReadOnly="True" />
+        </DataGrid.Columns>
+      </DataGrid>
+      <TextBlock Grid.Row="1" Text="当前目录暂无本工具生成的备份" IsVisible="{Binding IsEmpty}"
+                 HorizontalAlignment="Center" VerticalAlignment="Center" Classes="subtitle" IsHitTestVisible="False" />
+      <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0,8,0,0">
+        <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Classes="subtitle" />
+        <Button Grid.Column="1" Content="勾选过期" Classes="Basic" Command="{Binding SelectExpiredCommand}" />
+        <Button Grid.Column="2" Content="取消选择" Classes="Basic" Command="{Binding ClearSelectionCommand}" Margin="6,0" />
+        <Button Grid.Column="3" Content="删除选中" Command="{Binding DeleteSelectedCommand}" />
+      </Grid>
+    </Grid>
+    <StackPanel Grid.Row="5" Spacing="5" Margin="0,10,0,0">
+      <TextBlock Text="运行中备份不保证存档一致性；打包成功不等于已通过游戏恢复验证。" FontSize="11" Foreground="#D6AD6B" TextWrapping="Wrap" />
+      <ScrollViewer MaxHeight="56"><SelectableTextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" /></ScrollViewer>
+    </StackPanel>
+  </Grid>
+  </ScrollViewer>
+</UserControl>

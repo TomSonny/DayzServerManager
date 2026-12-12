@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:suki="https://github.com/kikipoulet/SukiUI" xmlns:vm="using:DayzServerManager.ViewModels"
+ xmlns:models="using:DayzServerManager.Models" x:Class="DayzServerManager.Views.LogCleanupPage" x:DataType="vm:LogCleanupViewModel">
+  <ScrollViewer Margin="22,12,16,8" HorizontalScrollBarVisibility="Disabled">
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto,Auto" MinHeight="640" Height="{Binding $parent[ScrollViewer].Viewport.Height}">
+    <StackPanel Spacing="4" Margin="0,0,0,20"><TextBlock Text="日志管理" Classes="title" />
+      <TextBlock Text="扫描实际 profiles 目录，按类型和时间筛选，再批量清理。" Classes="subtitle" /></StackPanel>
+    <suki:GlassCard Grid.Row="1" Padding="16" Margin="0,0,0,16">
+      <StackPanel Spacing="12" IsEnabled="{Binding HasServer}">
+        <Grid ColumnDefinitions="*,Auto"><StackPanel Spacing="6"><TextBlock Text="当前 profiles 目录" Classes="section" />
+          <SelectableTextBlock Text="{Binding Server.ProfilesDirectory}" FontSize="12" TextWrapping="Wrap" /></StackPanel>
+          <Button Grid.Column="1" Content="打开目录" Command="{Binding OpenProfilesCommand}" /></Grid>
+        <StackPanel Orientation="Horizontal" Spacing="20">
+          <CheckBox Content=".log" IsChecked="{Binding IncludeLog}" /><CheckBox Content=".RPT" IsChecked="{Binding IncludeRpt}" />
+          <CheckBox Content=".mdmp" IsChecked="{Binding IncludeMdmp}" />
+          <CheckBox Content="包含子目录" IsChecked="{Binding Server.IncludeLogSubdirectories}" />
+        </StackPanel>
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto"><TextBox Text="{Binding SearchText}" Watermark="搜索文件名或相对路径" Margin="0,0,16,0" />
+          <TextBlock Grid.Column="1" Text="早于" VerticalAlignment="Center" Margin="0,0,8,0" />
+          <NumericUpDown Grid.Column="2" Value="{Binding OlderThanHours}" Minimum="0" Maximum="87600" FormatString="0" Width="100" />
+          <TextBlock Grid.Column="3" Text="小时（0 = 全部）" VerticalAlignment="Center" Margin="8,0,0,0" /></Grid>
+      </StackPanel>
+    </suki:GlassCard>
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,Auto,*,Auto" Margin="0,0,0,12">
+      <Button Content="扫描 / 刷新" Command="{Binding ScanCommand}" IsEnabled="{Binding HasServer}" />
+      <Button Grid.Column="1" Content="取消扫描" Command="{Binding CancelScanCommand}" IsVisible="{Binding IsWorking}" Margin="8,0,0,0" />
+      <TextBlock Grid.Column="3" Text="{Binding Summary}" Classes="subtitle" VerticalAlignment="Center" />
+    </Grid>
+    <DataGrid Grid.Row="3" ItemsSource="{Binding Records}" MinHeight="180" SelectionMode="Extended">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn Header="" Width="55"><DataGridTemplateColumn.CellTemplate>
+          <DataTemplate x:DataType="models:LogFileEntry"><CheckBox IsChecked="{Binding IsSelected}" AutomationProperties.Name="选择此日志" HorizontalAlignment="Center" /></DataTemplate>
+        </DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        <DataGridTextColumn Header="相对路径" Binding="{Binding RelativePath}" FontSize="13" Width="*" IsReadOnly="True" />
+        <DataGridTextColumn Header="类型" Binding="{Binding Extension}" FontSize="13" Width="85" IsReadOnly="True" />
+        <DataGridTextColumn Header="大小" Binding="{Binding SizeText}" FontSize="13" Width="95" IsReadOnly="True" />
+        <DataGridTextColumn Header="最后修改" Binding="{Binding ModifiedText}" FontSize="13" Width="180" IsReadOnly="True" />
+      </DataGrid.Columns>
+    </DataGrid>
+    <TextBlock Grid.Row="3" Text="暂无匹配日志，请扫描或调整筛选条件" IsVisible="{Binding IsEmpty}"
+               HorizontalAlignment="Center" VerticalAlignment="Center" Classes="subtitle" IsHitTestVisible="False" />
+    <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,12,0,0">
+      <Button Content="勾选筛选结果" Classes="Basic" Command="{Binding SelectVisibleCommand}" />
+      <Button Content="取消选择" Classes="Basic" Command="{Binding ClearSelectionCommand}" />
+      <Button Content="删除选中日志" Command="{Binding DeleteSelectedCommand}" />
+    </StackPanel>
+    <suki:GlassCard Grid.Row="5" Padding="14" Margin="0,16,0,0">
+      <ScrollViewer MaxHeight="100"><SelectableTextBlock Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" /></ScrollViewer>
+    </suki:GlassCard>
+  </Grid>
+  </ScrollViewer>
+</UserControl>

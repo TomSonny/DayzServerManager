@@ -1,0 +1,23 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:suki="clr-namespace:SukiUI;assembly=SukiUI"
+             xmlns:icons="clr-namespace:Material.Icons.Avalonia;assembly=Material.Icons.Avalonia"
+             x:Class="DayzServerManager.App" RequestedThemeVariant="Dark">
+  <Application.Styles>
+    <FluentTheme />
+    <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <suki:SukiTheme ThemeColor="Blue" />
+    <icons:MaterialIconStyles />
+    <Style Selector="Window"><Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI" /></Style>
+    <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="25" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.subtitle"><Setter Property="Opacity" Value="0.65" /><Setter Property="FontSize" Value="12" /></Style>
+    <Style Selector="TextBlock.section"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="FontSize" Value="14" /></Style>
+    <Style Selector="Button"><Setter Property="MinHeight" Value="34" /></Style>
+    <Style Selector="TextBox"><Setter Property="MinHeight" Value="34" /></Style>
+    <Style Selector="DataGrid"><Setter Property="RowHeight" Value="38" /><Setter Property="GridLinesVisibility" Value="Horizontal" />
+      <Setter Property="CanUserReorderColumns" Value="True" /><Setter Property="CanUserResizeColumns" Value="True" />
+      <Setter Property="AutoGenerateColumns" Value="False" /><Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="13" /></Style>
+    <Style Selector="DataGridColumnHeader"><Setter Property="Padding" Value="10,8" /><Setter Property="FontSize" Value="12" /></Style>
+  </Application.Styles>
+</Application>
