@@ -3,6 +3,7 @@ using System.IO.Compression;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using DayzServerManager;
@@ -210,19 +211,19 @@ internal static class Checks
         Check(vm.Backup.Records.Count == 1, "UI loads real backup records");
         Check(window.GetVisualDescendants().OfType<TextBlock>().Any(t => t.Text == "存档备份"), "backup page loads");
         using (var frame = window.CaptureRenderedFrame())
-        { Check(frame != null, "headless UI renders pixels"); frame!.Save(Path.Combine(artifacts, "backup-page.png")); }
+        { Check(frame != null, "headless UI renders pixels"); frame!.Save(Path.Combine(artifacts, "backup-page.png"), PngBitmapEncoderOptions.Default); }
         var sideMenu = window.GetVisualDescendants().OfType<SukiSideMenu>().Single();
         sideMenu.SelectedItem = sideMenu.Items[1]; Pump();
         vm.Logs.ScanCommand.Execute(null); Pump();
         Check(vm.Logs.Records.Count == 2, "log page scans through bound view model command");
-        using (var frame = window.CaptureRenderedFrame()) frame!.Save(Path.Combine(artifacts, "logs-page.png"));
+        using (var frame = window.CaptureRenderedFrame()) frame!.Save(Path.Combine(artifacts, "logs-page.png"), PngBitmapEncoderOptions.Default);
         vm.AddServerCommand.Execute(null); Pump();
         Check(vm.Servers.Count == 2 && vm.HasUnsavedChanges && vm.Backup.Server == vm.SelectedServer && vm.Logs.Records.Count == 0,
             "server selection propagates to both pages and clears stale records");
         vm.SelectedServer = vm.Servers[0];
         sideMenu.SelectedItem = sideMenu.Items[0];
         window.Width = 1100; window.Height = 820; Pump();
-        using (var frame = window.CaptureRenderedFrame()) frame!.Save(Path.Combine(artifacts, "backup-page-minimum.png"));
+        using (var frame = window.CaptureRenderedFrame()) frame!.Save(Path.Combine(artifacts, "backup-page-minimum.png"), PngBitmapEncoderOptions.Default);
         window.Hide(); Check(!window.IsVisible, "window can hide without discarding view model");
         window.Show(); Pump(); Check(window.DataContext == vm, "window reopens with same view model");
         vm.StopClock(); window.Close();

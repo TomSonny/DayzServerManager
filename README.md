@@ -40,7 +40,7 @@
 
 程序使用单实例运行。再次启动会尝试显示现有窗口。系统注销或进程结束后不会继续备份；当前版本采用托盘常驻方式。
 
-工程目标为 `net8.0-windows`。已锁定 Avalonia 11.3.9、SukiUI 6.0.3、CommunityToolkit.Mvvm 8.4.0，与旧 UI 项目的已用版本一致。UI 参考旧项目的导航、卡片、主题与图标。
+工程目标为 `net8.0-windows`。当前依赖为 Avalonia 12.2.1、SukiUI 7.0.1、CommunityToolkit.Mvvm 8.4.2、Material.Icons.Avalonia 3.0.2；0.1.0 发布包使用 Avalonia 11.3.9、SukiUI 6.0.3、CommunityToolkit.Mvvm 8.4.0。UI 参考旧项目的导航、卡片、主题与图标。
 
 ## 构建与检查
 
